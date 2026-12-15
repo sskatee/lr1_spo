@@ -1,0 +1,52 @@
+<h1>Мои бронирования</h1>
+<!-- Кнопка выхода -->
+<form method="post" action="{% url 'logout' %}" style="float: right;">
+  {% csrf_token %}
+  <button type="submit">Выйти ({{ request.user.username }})</button>
+</form>
+<!-- Кнопка создания -->
+<p><a href="{% url 'reservation_create' %}">Создать бронь</a></p>
+
+<form method="get" style="margin-bottom: 20px;">
+  <select name="equipment">
+    <option value="">Всё оборудование</option>
+    {% for eq in equipment_list %}
+      <option value="{{ eq.pk }}" {% if request.GET.equipment == eq.pk|stringformat:"s" %}selected{% endif %}>
+        {{ eq.name }}
+      </option>
+    {% endfor %}
+  </select>
+  <input type="date" name="start_date" value="{{ request.GET.start_date|default:'' }}">
+  <button type="submit">Фильтровать</button>
+</form>
+<hr>
+{% for item in items %}
+  <div style="margin-bottom: 20px; padding: 10px; border: 1px solid #ccc;">
+    <strong>{{ item.equipment.name }}</strong>:
+    {{ item.start }} — {{ item.end }}
+
+    {% if item.is_cancelled %}
+      <span style="color: gray; font-weight: bold;">[ОТМЕНЕНА]</span>
+    {% endif %}
+
+    <br><br>
+
+    {% if not item.is_cancelled %}
+      <a href="{% url 'reservation_edit' item.pk %}">Изменить</a>
+    {% endif %}
+
+    <form method="post" action="{% url 'reservation_delete' item.pk %}" style="display: inline-block;">
+      {% csrf_token %}
+      <button type="submit">Удалить</button>
+    </form>
+
+    {% if not item.is_cancelled %}
+      <form method="post" action="{% url 'reservation_cancel' item.pk %}" style="display: inline-block;">
+        {% csrf_token %}
+        <button type="submit">Отменить</button>
+      </form>
+    {% endif %}
+  </div>
+{% empty %}
+  <p>Бронирований пока нет.</p>
+{% endfor %}
