@@ -24,6 +24,7 @@
   <div style="margin-bottom: 20px; padding: 10px; border: 1px solid #ccc;">
     <strong>{{ item.equipment.name }}</strong>:
     {{ item.start }} — {{ item.end }}
+    {% if item.purpose %}<br><em>Цель: {{ item.purpose }}</em>{% endif %}
 
     {% if item.is_cancelled %}
       <span style="color: gray; font-weight: bold;">[ОТМЕНЕНА]</span>
